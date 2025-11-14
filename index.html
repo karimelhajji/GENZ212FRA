@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mémoire Collective - Base de Données du Mouvement</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-fist-raised"></i>
+                <h1>Mémoire Collective</h1>
+            </div>
+            <nav class="main-nav">
+                <button class="search-btn">
+                    <i class="fas fa-search"></i>
+                </button>
+                <button class="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Search Bar (Hidden by default) -->
+    <div class="search-overlay" id="searchOverlay">
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Rechercher dans la mémoire collective...">
+            <button class="close-search"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="searchResults" class="search-results"></div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs-nav">
+        <div class="container">
+            <button class="tab-btn active" data-tab="accueil">
+                <i class="fas fa-home"></i>
+                <span>Accueil</span>
+            </button>
+            <button class="tab-btn" data-tab="videos">
+                <i class="fas fa-video"></i>
+                <span>Vidéos</span>
+            </button>
+            <button class="tab-btn" data-tab="articles">
+                <i class="fas fa-newspaper"></i>
+                <span>Articles de Presse</span>
+            </button>
+            <button class="tab-btn" data-tab="podcasts">
+                <i class="fas fa-podcast"></i>
+                <span>Podcasts</span>
+            </button>
+            <button class="tab-btn" data-tab="timeline">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Chronologie</span>
+            </button>
+            <button class="tab-btn" data-tab="temoignages">
+                <i class="fas fa-users"></i>
+                <span>Témoignages</span>
+            </button>
+            <button class="tab-btn" data-tab="photos">
+                <i class="fas fa-images"></i>
+                <span>Galerie Photos</span>
+            </button>
+            <button class="tab-btn" data-tab="documents">
+                <i class="fas fa-file-alt"></i>
+                <span>Documents</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Accueil Tab -->
+        <section id="accueil" class="tab-content active">
+            <div class="container">
+                <div class="hero">
+                    <h2>Bienvenue sur la Mémoire Collective</h2>
+                    <p>Une archive vivante de notre mouvement social</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="fas fa-video"></i>
+                        <h3 id="videoCount">0</h3>
+                        <p>Vidéos</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-newspaper"></i>
+                        <h3 id="articleCount">0</h3>
+                        <p>Articles</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-podcast"></i>
+                        <h3 id="podcastCount">0</h3>
+                        <p>Podcasts</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-users"></i>
+                        <h3 id="testimonialCount">0</h3>
+                        <p>Témoignages</p>
+                    </div>
+                </div>
+
+                <div class="recent-activity">
+                    <h3>Derniers Ajouts</h3>
+                    <div id="recentItems" class="activity-list">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Videos Tab -->
+        <section id="videos" class="tab-content">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Bibliothèque Vidéo</h2>
+                    <div class="filters">
+                        <select id="videoFilter" class="filter-select">
+                            <option value="all">Toutes les catégories</option>
+                            <option value="manifestations">Manifestations</option>
+                            <option value="interviews">Interviews</option>
+                            <option value="documentaires">Documentaires</option>
+                            <option value="conferences">Conférences</option>
+                        </select>
+                        <button class="add-btn" onclick="openAddModal('video')">
+                            <i class="fas fa-plus"></i> Ajouter une vidéo
+                        </button>
+                    </div>
+                </div>
+                <div id="videoGrid" class="media-grid">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Articles Tab -->
+        <section id="articles" class="tab-content">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Articles de Presse</h2>
+                    <div class="filters">
+                        <select id="articleFilter" class="filter-select">
+                            <option value="all">Tous les médias</option>
+                            <option value="national">Presse Nationale</option>
+                            <option value="international">Presse Internationale</option>
+                            <option value="local">Presse Locale</option>
+                            <option value="online">Médias en Ligne</option>
+                        </select>
+                        <button class="add-btn" onclick="openAddModal('article')">
+                            <i class="fas fa-plus"></i> Ajouter un article
+                        </button>
+                    </div>
+                </div>
+                <div id="articleList" class="article-list">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Podcasts Tab -->
+        <section id="podcasts" class="tab-content">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Podcasts et Émissions Audio</h2>
+                    <div class="filters">
+                        <select id="podcastFilter" class="filter-select">
+                            <option value="all">Tous les types</option>
+                            <option value="interviews">Interviews</option>
+                            <option value="analyses">Analyses</option>
+                            <option value="temoignages">Témoignages Audio</option>
+                            <option value="debats">Débats</option>
+                        </select>
+                        <button class="add-btn" onclick="openAddModal('podcast')">
+                            <i class="fas fa-plus"></i> Ajouter un podcast
+                        </button>
+                    </div>
+                </div>
+                <div id="podcastList" class="podcast-list">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Timeline Tab -->
+        <section id="timeline" class="tab-content">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Chronologie du Mouvement</h2>
+                    <button class="add-btn" onclick="openAddModal('event')">
+                        <i class="fas fa-plus"></i> Ajouter un événement
+                    </button>
+                </div>
+                <div id="timelineContainer" class="timeline">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Témoignages Tab -->
+        <section id="temoignages" class="tab-content">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Témoignages</h2>
+                    <button class="add-btn" onclick="openAddModal('testimonial')">
+                        <i class="fas fa-plus"></i> Ajouter un témoignage
+                    </button>
+                </div>
+                <div id="testimonialGrid" class="testimonial-grid">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Photos Tab -->
+        <section id="photos" class="tab-content">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Galerie Photos</h2>
+                    <div class="filters">
+                        <select id="photoFilter" class="filter-select">
+                            <option value="all">Toutes les photos</option>
+                            <option value="manifestations">Manifestations</option>
+                            <option value="actions">Actions</option>
+                            <option value="portraits">Portraits</option>
+                            <option value="archives">Archives Historiques</option>
+                        </select>
+                        <button class="add-btn" onclick="openAddModal('photo')">
+                            <i class="fas fa-plus"></i> Ajouter des photos
+                        </button>
+                    </div>
+                </div>
+                <div id="photoGallery" class="photo-gallery">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Documents Tab -->
+        <section id="documents" class="tab-content">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Documents et Archives</h2>
+                    <div class="filters">
+                        <select id="documentFilter" class="filter-select">
+                            <option value="all">Tous les documents</option>
+                            <option value="communiques">Communiqués</option>
+                            <option value="rapports">Rapports</option>
+                            <option value="tracts">Tracts</option>
+                            <option value="juridique">Documents Juridiques</option>
+                        </select>
+                        <button class="add-btn" onclick="openAddModal('document')">
+                            <i class="fas fa-plus"></i> Ajouter un document
+                        </button>
+                    </div>
+                </div>
+                <div id="documentList" class="document-list">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal for adding content -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 id="modalTitle">Ajouter du contenu</h2>
+            <form id="addForm">
+                <div id="formFields">
+                    <!-- Dynamic form fields -->
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Ajouter</button>
+                    <button type="button" class="btn-secondary" onclick="closeModal()">Annuler</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Mémoire Collective. Tous droits réservés.</p>
+            <p>Archive vivante de notre lutte pour la justice sociale</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
