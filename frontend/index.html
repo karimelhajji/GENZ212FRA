@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GENZ212 France - Mémoire vivante & Archives</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="navbar-brand">GENZ212 France</a>
+      <ul class="navbar-menu" id="navbarMenu">
+        <li><a href="/feed.html">Publications</a></li>
+        <li><a href="/memoire.html">Mémoire collective</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/contact.html">Contact</a></li>
+        <li class="auth-links">
+          <a href="/login.html" class="btn btn-primary">Se connecter</a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="container">
+      <h1>GENZ212 France</h1>
+      <p>Archive vivante d'un mouvement social. Partagez vos témoignages, vos récits, vos images. Construisons ensemble la mémoire collective.</p>
+      <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+        <a href="/register.html" class="btn btn-primary">Rejoindre le mouvement</a>
+        <a href="/memoire.html" class="btn btn-secondary">Explorer les archives</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-number" id="statsUsers">0</div>
+        <div class="stat-label">Contributeurs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="statsPosts">0</div>
+        <div class="stat-label">Témoignages</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="statsComments">0</div>
+        <div class="stat-label">Commentaires</div>
+      </div>
+    </div>
+
+    <h2 class="text-center mb-3" style="font-size: 2rem; margin-top: 3rem;">Pourquoi GENZ212 ?</h2>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3 style="color: var(--primary); margin-bottom: 1rem;">📝 Témoigner</h3>
+        <p>Partagez votre vécu, vos émotions, vos observations. Chaque voix compte dans la construction de cette mémoire collective.</p>
+      </div>
+      <div class="card">
+        <h3 style="color: var(--primary); margin-bottom: 1rem;">🗂️ Archiver</h3>
+        <p>Préservons ensemble les traces de ce mouvement : textes, photos, vidéos, documents. Pour ne rien oublier.</p>
+      </div>
+      <div class="card">
+        <h3 style="color: var(--primary); margin-bottom: 1rem;">🤝 Partager</h3>
+        <p>Créons un espace d'échange et de solidarité où chacun peut s'exprimer librement et en toute sécurité.</p>
+      </div>
+    </div>
+
+    <h2 class="text-center mb-3" style="font-size: 2rem; margin-top: 3rem;">Publications récentes</h2>
+    <div id="recentPosts"></div>
+    <div class="text-center mt-3">
+      <a href="/feed.html" class="btn btn-primary">Voir toutes les publications</a>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>GENZ212 France</h3>
+        <p>Mémoire vivante d'un mouvement social</p>
+      </div>
+      <div class="footer-section">
+        <h3>Navigation</h3>
+        <a href="/feed.html">Publications</a>
+        <a href="/memoire.html">Mémoire collective</a>
+        <a href="/faq.html">FAQ</a>
+        <a href="/contact.html">Contact</a>
+      </div>
+      <div class="footer-section">
+        <h3>Légal</h3>
+        <a href="/mentions.html">Mentions légales</a>
+        <a href="/privacy.html">Confidentialité</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        <p>&copy; 2024 GENZ212 France. Archive participative et collaborative.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script>
+    // Charger les stats
+    async function loadStats() {
+      try {
+        const response = await fetch('/api/users/stats/global');
+        const stats = await response.json();
+        document.getElementById('statsUsers').textContent = stats.users || 0;
+        document.getElementById('statsPosts').textContent = stats.posts || 0;
+        document.getElementById('statsComments').textContent = stats.comments || 0;
+      } catch (error) {
+        console.error('Erreur chargement stats:', error);
+      }
+    }
+
+    // Charger les posts récents
+    async function loadRecentPosts() {
+      try {
+        const response = await fetch('/api/posts?limit=3');
+        const posts = await response.json();
+        const container = document.getElementById('recentPosts');
+
+        if (posts.length === 0) {
+          container.innerHTML = '<p class="text-center text-secondary">Aucune publication pour le moment. Soyez le premier à témoigner !</p>';
+          return;
+        }
+
+        container.innerHTML = posts.map(post => `
+          <div class="card">
+            <div class="card-header">
+              <div class="card-author">
+                <div class="card-author-avatar">${post.username.charAt(0).toUpperCase()}</div>
+                <div class="card-author-info">
+                  <h4>${post.username}</h4>
+                  <span>${formatDate(post.created_at)}</span>
+                </div>
+              </div>
+            </div>
+            ${post.title ? `<h3 class="card-title">${post.title}</h3>` : ''}
+            <div class="card-content">${truncate(post.content, 200)}</div>
+            <div class="card-meta">
+              ${post.category ? `<span class="card-tag">${post.category}</span>` : ''}
+              ${post.type ? `<span class="card-tag">${post.type}</span>` : ''}
+            </div>
+            <div class="card-actions">
+              <button class="card-action-btn">
+                ❤️ ${post.reaction_count || 0}
+              </button>
+              <button class="card-action-btn">
+                💬 ${post.comment_count || 0}
+              </button>
+              <button class="card-action-btn">
+                👁️ ${post.views || 0}
+              </button>
+            </div>
+          </div>
+        `).join('');
+      } catch (error) {
+        console.error('Erreur chargement posts:', error);
+      }
+    }
+
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      const now = new Date();
+      const diff = now - date;
+      const minutes = Math.floor(diff / 60000);
+      const hours = Math.floor(diff / 3600000);
+      const days = Math.floor(diff / 86400000);
+
+      if (minutes < 60) return `Il y a ${minutes} min`;
+      if (hours < 24) return `Il y a ${hours}h`;
+      if (days < 7) return `Il y a ${days}j`;
+      return date.toLocaleDateString('fr-FR');
+    }
+
+    function truncate(text, length) {
+      if (text.length <= length) return text;
+      return text.substring(0, length) + '...';
+    }
+
+    loadStats();
+    loadRecentPosts();
+  </script>
+</body>
+</html>

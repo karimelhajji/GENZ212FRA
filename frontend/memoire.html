@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mémoire collective - GENZ212 France</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    #map {
+      height: 500px;
+      border-radius: var(--radius-lg);
+      margin: 2rem 0;
+    }
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 2rem 0;
+    }
+    .category-card {
+      background: var(--bg-primary);
+      padding: 1.5rem;
+      border-radius: var(--radius-md);
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      border: 2px solid transparent;
+    }
+    .category-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+    .category-icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="navbar-brand">GENZ212 France</a>
+      <ul class="navbar-menu" id="navbarMenu">
+        <li><a href="/feed.html">Publications</a></li>
+        <li><a href="/memoire.html">Mémoire collective</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/contact.html">Contact</a></li>
+        <li class="auth-links"></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="hero" style="padding: 3rem 0;">
+    <div class="container">
+      <h1>Mémoire collective</h1>
+      <p>Explorez les archives du mouvement : témoignages, événements, documents historiques</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Navigation par onglets -->
+    <div class="filters" style="justify-content: center; margin: 2rem 0;">
+      <button class="filter-btn active" data-tab="timeline">📅 Timeline</button>
+      <button class="filter-btn" data-tab="map">🗺️ Carte interactive</button>
+      <button class="filter-btn" data-tab="categories">📂 Catégories</button>
+      <button class="filter-btn" data-tab="stats">📊 Statistiques</button>
+    </div>
+
+    <!-- Timeline -->
+    <div id="timeline-section" class="tab-content">
+      <h2 class="text-center mb-3">Chronologie des événements</h2>
+      <div class="timeline" id="timelineContainer">
+        <div class="loading">
+          <div class="spinner"></div>
+          <p>Chargement de la timeline...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Carte interactive -->
+    <div id="map-section" class="tab-content hidden">
+      <h2 class="text-center mb-3">Carte des événements</h2>
+      <p class="text-center text-secondary mb-3">
+        Visualisez les témoignages géolocalisés à travers la France
+      </p>
+      <div id="map"></div>
+    </div>
+
+    <!-- Catégories -->
+    <div id="categories-section" class="tab-content hidden">
+      <h2 class="text-center mb-3">Explorer par thématique</h2>
+      <div class="category-grid">
+        <div class="category-card" data-category="police">
+          <div class="category-icon">👮</div>
+          <h3>Police</h3>
+          <p class="text-secondary" id="count-police">0 posts</p>
+        </div>
+        <div class="category-card" data-category="manifestations">
+          <div class="category-icon">✊</div>
+          <h3>Manifestations</h3>
+          <p class="text-secondary" id="count-manifestations">0 posts</p>
+        </div>
+        <div class="category-card" data-category="organisation">
+          <div class="category-icon">🗂️</div>
+          <h3>Organisation</h3>
+          <p class="text-secondary" id="count-organisation">0 posts</p>
+        </div>
+        <div class="category-card" data-category="emotions">
+          <div class="category-icon">❤️</div>
+          <h3>Émotions</h3>
+          <p class="text-secondary" id="count-emotions">0 posts</p>
+        </div>
+        <div class="category-card" data-category="solidarite">
+          <div class="category-icon">🤝</div>
+          <h3>Solidarité</h3>
+          <p class="text-secondary" id="count-solidarite">0 posts</p>
+        </div>
+        <div class="category-card" data-category="revendications">
+          <div class="category-icon">📢</div>
+          <h3>Revendications</h3>
+          <p class="text-secondary" id="count-revendications">0 posts</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div id="stats-section" class="tab-content hidden">
+      <h2 class="text-center mb-3">Statistiques du mouvement</h2>
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-number" id="totalPosts">0</div>
+          <div class="stat-label">Témoignages totaux</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="totalUsers">0</div>
+          <div class="stat-label">Contributeurs</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="totalComments">0</div>
+          <div class="stat-label">Commentaires</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 2rem;">
+        <h3 style="margin-bottom: 1rem;">Distribution par type</h3>
+        <div id="typeDistribution"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>GENZ212 France</h3>
+        <p>Mémoire vivante d'un mouvement social</p>
+      </div>
+      <div class="footer-section">
+        <h3>Navigation</h3>
+        <a href="/feed.html">Publications</a>
+        <a href="/memoire.html">Mémoire collective</a>
+        <a href="/faq.html">FAQ</a>
+        <a href="/contact.html">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        <p>&copy; 2024 GENZ212 France. Archive participative et collaborative.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/js/app.js"></script>
+  <script>
+    let map = null;
+    let allPosts = [];
+
+    // Gestion des onglets
+    document.querySelectorAll('.filter-btn[data-tab]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const tab = e.target.dataset.tab;
+
+        // Mettre à jour les boutons
+        document.querySelectorAll('.filter-btn[data-tab]').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+
+        // Afficher le bon onglet
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.add('hidden'));
+        document.getElementById(`${tab}-section`).classList.remove('hidden');
+
+        // Initialiser la carte si nécessaire
+        if (tab === 'map' && !map) {
+          initMap();
+        }
+      });
+    });
+
+    // Charger la timeline
+    async function loadTimeline() {
+      try {
+        const response = await fetch('/api/posts?limit=100');
+        allPosts = await response.json();
+
+        const container = document.getElementById('timelineContainer');
+
+        if (allPosts.length === 0) {
+          container.innerHTML = '<p class="text-center text-secondary">Aucun événement pour le moment.</p>';
+          return;
+        }
+
+        // Grouper par date
+        const groupedByDate = {};
+        allPosts.forEach(post => {
+          const date = new Date(post.created_at).toLocaleDateString('fr-FR', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+          });
+
+          if (!groupedByDate[date]) {
+            groupedByDate[date] = [];
+          }
+          groupedByDate[date].push(post);
+        });
+
+        container.innerHTML = Object.entries(groupedByDate).map(([date, posts]) => `
+          <div class="timeline-item">
+            <div class="timeline-date">${date}</div>
+            ${posts.map(post => `
+              <div class="card" style="margin-bottom: 1rem;">
+                ${post.title ? `<h4>${post.title}</h4>` : ''}
+                <p>${truncate(post.content, 150)}</p>
+                <div class="card-meta">
+                  ${post.category ? `<span class="card-tag">${post.category}</span>` : ''}
+                  ${post.location ? `<span class="card-tag">📍 ${post.location}</span>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `).join('');
+      } catch (error) {
+        console.error('Erreur:', error);
+      }
+    }
+
+    // Initialiser la carte
+    function initMap() {
+      map = L.map('map').setView([46.603354, 1.888334], 6); // Centre de la France
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+      }).addTo(map);
+
+      // Ajouter des marqueurs pour les posts géolocalisés
+      const locationsWithCoords = {
+        'Paris': [48.8566, 2.3522],
+        'Lyon': [45.7640, 4.8357],
+        'Marseille': [43.2965, 5.3698],
+        'Toulouse': [43.6047, 1.4442],
+        'Nice': [43.7102, 7.2620],
+        'Nantes': [47.2184, -1.5536],
+        'Strasbourg': [48.5734, 7.7521],
+        'Bordeaux': [44.8378, -0.5792],
+        'Lille': [50.6292, 3.0573],
+        'Rennes': [48.1173, -1.6778]
+      };
+
+      allPosts.forEach(post => {
+        if (post.location) {
+          const coords = locationsWithCoords[post.location];
+          if (coords) {
+            L.marker(coords).addTo(map)
+              .bindPopup(`
+                <strong>${post.title || 'Témoignage'}</strong><br>
+                ${truncate(post.content, 100)}<br>
+                <em>${post.username}</em>
+              `);
+          }
+        }
+      });
+    }
+
+    // Charger les stats par catégorie
+    async function loadCategoryStats() {
+      const categories = ['police', 'manifestations', 'organisation', 'emotions', 'solidarite', 'revendications'];
+
+      for (const cat of categories) {
+        const response = await fetch(`/api/posts?category=${cat}`);
+        const posts = await response.json();
+        document.getElementById(`count-${cat}`).textContent = `${posts.length} posts`;
+      }
+
+      // Ajouter les événements de clic
+      document.querySelectorAll('.category-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          const category = e.currentTarget.dataset.category;
+          window.location.href = `/feed.html?category=${category}`;
+        });
+      });
+    }
+
+    // Charger les statistiques globales
+    async function loadGlobalStats() {
+      try {
+        const response = await fetch('/api/users/stats/global');
+        const stats = await response.json();
+
+        document.getElementById('totalPosts').textContent = stats.posts || 0;
+        document.getElementById('totalUsers').textContent = stats.users || 0;
+        document.getElementById('totalComments').textContent = stats.comments || 0;
+
+        // Distribution par type
+        const types = {};
+        allPosts.forEach(post => {
+          types[post.type] = (types[post.type] || 0) + 1;
+        });
+
+        const distDiv = document.getElementById('typeDistribution');
+        distDiv.innerHTML = Object.entries(types).map(([type, count]) => `
+          <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border-color);">
+            <span>${type}</span>
+            <strong>${count}</strong>
+          </div>
+        `).join('');
+      } catch (error) {
+        console.error('Erreur:', error);
+      }
+    }
+
+    // Charger au démarrage
+    loadTimeline();
+    loadCategoryStats();
+    loadGlobalStats();
+  </script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion - GENZ212 France</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card">
+      <h1 class="auth-title">Connexion</h1>
+
+      <div id="alertContainer"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="email">Email</label>
+          <input type="email" id="email" class="form-input" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Mot de passe</label>
+          <input type="password" id="password" class="form-input" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Se connecter</button>
+      </form>
+
+      <div class="auth-link">
+        Pas encore de compte ? <a href="/register.html">S'inscrire</a>
+      </div>
+
+      <div class="auth-link">
+        <a href="/">← Retour à l'accueil</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const alertContainer = document.getElementById('alertContainer');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          // Sauvegarder le token
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('user', JSON.stringify(data.user));
+
+          // Afficher succès
+          alertContainer.innerHTML = '<div class="alert alert-success">Connexion réussie ! Redirection...</div>';
+
+          // Rediriger vers le feed
+          setTimeout(() => {
+            window.location.href = '/feed.html';
+          }, 1000);
+        } else {
+          alertContainer.innerHTML = `<div class="alert alert-error">${data.error}</div>`;
+        }
+      } catch (error) {
+        alertContainer.innerHTML = '<div class="alert alert-error">Erreur de connexion au serveur</div>';
+      }
+    });
+  </script>
+</body>
+</html>

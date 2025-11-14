@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Publier - GENZ212 France</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="navbar-brand">GENZ212 France</a>
+      <ul class="navbar-menu" id="navbarMenu">
+        <li><a href="/feed.html">Publications</a></li>
+        <li><a href="/memoire.html">Mémoire collective</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/contact.html">Contact</a></li>
+        <li class="auth-links"></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container container-sm">
+    <h1 class="text-center mb-3" style="font-size: 2.5rem; margin-top: 2rem;">Partager votre témoignage</h1>
+
+    <div id="alertContainer"></div>
+
+    <div class="card">
+      <form id="postForm">
+        <div class="form-group">
+          <label class="form-label" for="type">Type de publication</label>
+          <select id="type" class="form-select">
+            <option value="temoignage">Témoignage personnel</option>
+            <option value="article">Article / Analyse</option>
+            <option value="information">Information</option>
+            <option value="appel">Appel à mobilisation</option>
+            <option value="autre">Autre</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="title">Titre (optionnel)</label>
+          <input type="text" id="title" class="form-input" placeholder="Donnez un titre à votre publication...">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="content">Votre témoignage *</label>
+          <textarea id="content" class="form-textarea" style="min-height: 250px;" required placeholder="Partagez votre expérience, vos observations, vos émotions..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="category">Catégorie thématique</label>
+          <select id="category" class="form-select">
+            <option value="">-- Choisir --</option>
+            <option value="police">Police</option>
+            <option value="manifestations">Manifestations</option>
+            <option value="organisation">Organisation</option>
+            <option value="emotions">Émotions</option>
+            <option value="solidarite">Solidarité</option>
+            <option value="revendications">Revendications</option>
+            <option value="autre">Autre</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="location">Lieu (optionnel)</label>
+          <input type="text" id="location" class="form-input" placeholder="Paris, Lyon, Marseille...">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="hashtags">Hashtags (séparés par des virgules)</label>
+          <input type="text" id="hashtags" class="form-input" placeholder="manifestation, solidarité, justice...">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Ajouter un média (photo, vidéo, audio, document)</label>
+          <input type="file" id="media" class="form-file" accept="image/*,video/*,audio/*,.pdf,.doc,.docx">
+          <label for="media" class="form-file-label">
+            📎 Cliquez pour choisir un fichier
+            <div id="fileName" style="margin-top: 0.5rem; color: var(--primary);"></div>
+          </label>
+          <small style="color: var(--text-secondary); display: block; margin-top: 0.5rem;">
+            Formats acceptés : images, vidéos, audio, PDF, documents Word (max 50MB)
+          </small>
+        </div>
+
+        <div class="form-group">
+          <div id="mediaPreview" class="media-preview"></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Publier</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>GENZ212 France</h3>
+        <p>Mémoire vivante d'un mouvement social</p>
+      </div>
+      <div class="footer-section">
+        <h3>Navigation</h3>
+        <a href="/feed.html">Publications</a>
+        <a href="/memoire.html">Mémoire collective</a>
+        <a href="/faq.html">FAQ</a>
+        <a href="/contact.html">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        <p>&copy; 2024 GENZ212 France. Archive participative et collaborative.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script>
+    // Vérifier l'authentification
+    if (!isAuthenticated()) {
+      window.location.href = '/login.html';
+    }
+
+    const form = document.getElementById('postForm');
+    const mediaInput = document.getElementById('media');
+    const fileNameDiv = document.getElementById('fileName');
+    const mediaPreview = document.getElementById('mediaPreview');
+
+    // Prévisualisation du fichier
+    mediaInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) {
+        fileNameDiv.textContent = '';
+        mediaPreview.innerHTML = '';
+        return;
+      }
+
+      fileNameDiv.textContent = `Fichier sélectionné: ${file.name}`;
+
+      // Prévisualisation pour images et vidéos
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          mediaPreview.innerHTML = `<img src="${e.target.result}" alt="Prévisualisation">`;
+        };
+        reader.readAsDataURL(file);
+      } else if (file.type.startsWith('video/')) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          mediaPreview.innerHTML = `<video src="${e.target.result}" controls></video>`;
+        };
+        reader.readAsDataURL(file);
+      } else {
+        mediaPreview.innerHTML = '';
+      }
+    });
+
+    // Soumission du formulaire
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const alertContainer = document.getElementById('alertContainer');
+      const submitBtn = form.querySelector('button[type="submit"]');
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Publication en cours...';
+
+      try {
+        const postData = {
+          type: document.getElementById('type').value,
+          title: document.getElementById('title').value,
+          content: document.getElementById('content').value,
+          category: document.getElementById('category').value,
+          location: document.getElementById('location').value,
+          hashtags: document.getElementById('hashtags').value
+        };
+
+        const file = mediaInput.files[0];
+        const response = await uploadFile(file, postData);
+        const data = await response.json();
+
+        if (response.ok) {
+          alertContainer.innerHTML = '<div class="alert alert-success">Publication créée avec succès ! Redirection...</div>';
+          setTimeout(() => {
+            window.location.href = '/feed.html';
+          }, 1500);
+        } else {
+          alertContainer.innerHTML = `<div class="alert alert-error">${data.error}</div>`;
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Publier';
+        }
+      } catch (error) {
+        console.error('Erreur:', error);
+        alertContainer.innerHTML = '<div class="alert alert-error">Erreur lors de la publication</div>';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Publier';
+      }
+    });
+  </script>
+</body>
+</html>

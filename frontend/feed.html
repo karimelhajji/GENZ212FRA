@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Publications - GENZ212 France</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="navbar-brand">GENZ212 France</a>
+      <ul class="navbar-menu" id="navbarMenu">
+        <li><a href="/feed.html">Publications</a></li>
+        <li><a href="/memoire.html">Mémoire collective</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/contact.html">Contact</a></li>
+        <li class="auth-links"></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h1 class="text-center mb-3" style="font-size: 2.5rem; margin-top: 2rem;">Publications</h1>
+
+    <div id="alertContainer"></div>
+
+    <!-- Barre de recherche -->
+    <div class="search-bar">
+      <input type="text" id="searchInput" class="form-input search-input" placeholder="Rechercher par mots-clés, hashtags...">
+      <select id="sortSelect" class="form-select">
+        <option value="recent">Plus récents</option>
+        <option value="popular">Plus populaires</option>
+      </select>
+    </div>
+
+    <!-- Filtres par catégorie -->
+    <div class="filters">
+      <button class="filter-btn active" data-category="">Tous</button>
+      <button class="filter-btn" data-category="police">Police</button>
+      <button class="filter-btn" data-category="manifestations">Manifestations</button>
+      <button class="filter-btn" data-category="organisation">Organisation</button>
+      <button class="filter-btn" data-category="emotions">Émotions</button>
+      <button class="filter-btn" data-category="solidarite">Solidarité</button>
+      <button class="filter-btn" data-category="revendications">Revendications</button>
+      <button class="filter-btn" data-category="autre">Autre</button>
+    </div>
+
+    <!-- Liste des posts -->
+    <div id="postsContainer">
+      <div class="loading">
+        <div class="spinner"></div>
+        <p>Chargement des publications...</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>GENZ212 France</h3>
+        <p>Mémoire vivante d'un mouvement social</p>
+      </div>
+      <div class="footer-section">
+        <h3>Navigation</h3>
+        <a href="/feed.html">Publications</a>
+        <a href="/memoire.html">Mémoire collective</a>
+        <a href="/faq.html">FAQ</a>
+        <a href="/contact.html">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        <p>&copy; 2024 GENZ212 France. Archive participative et collaborative.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script>
+    let currentCategory = '';
+    let currentSearch = '';
+    let currentSort = 'recent';
+
+    // Charger les posts
+    async function loadPosts() {
+      const container = document.getElementById('postsContainer');
+
+      try {
+        let url = `/api/posts?sort=${currentSort}`;
+        if (currentCategory) url += `&category=${currentCategory}`;
+        if (currentSearch) url += `&search=${encodeURIComponent(currentSearch)}`;
+
+        const response = await fetch(url);
+        const posts = await response.json();
+
+        if (posts.length === 0) {
+          container.innerHTML = '<p class="text-center text-secondary">Aucune publication trouvée.</p>';
+          return;
+        }
+
+        container.innerHTML = posts.map(post => createPostCard(post)).join('');
+
+        // Ajouter les événements sur les boutons
+        attachPostEvents();
+      } catch (error) {
+        console.error('Erreur:', error);
+        container.innerHTML = '<p class="text-center text-secondary">Erreur de chargement des publications.</p>';
+      }
+    }
+
+    // Créer la carte d'un post
+    function createPostCard(post) {
+      return `
+        <div class="card" data-post-id="${post.id}">
+          <div class="card-header">
+            <div class="card-author">
+              <div class="card-author-avatar">${post.username.charAt(0).toUpperCase()}</div>
+              <div class="card-author-info">
+                <h4>${post.username}</h4>
+                <span>${formatDate(post.created_at)}</span>
+              </div>
+            </div>
+            ${post.location ? `<span class="card-tag">📍 ${post.location}</span>` : ''}
+          </div>
+
+          ${post.title ? `<h3 class="card-title">${post.title}</h3>` : ''}
+
+          <div class="card-content">${post.content}</div>
+
+          ${post.media_url ? renderMedia(post.media_type, post.media_url) : ''}
+
+          <div class="card-meta">
+            ${post.category ? `<span class="card-tag">${post.category}</span>` : ''}
+            ${post.type ? `<span class="card-tag">${post.type}</span>` : ''}
+            ${post.hashtags ? post.hashtags.split(',').map(tag => `<span class="card-tag">#${tag.trim()}</span>`).join('') : ''}
+          </div>
+
+          <div class="card-actions">
+            <button class="card-action-btn react-btn ${post.user_reacted ? 'active' : ''}" data-post-id="${post.id}">
+              ❤️ ${post.reaction_count || 0}
+            </button>
+            <button class="card-action-btn comment-btn" data-post-id="${post.id}">
+              💬 ${post.comment_count || 0}
+            </button>
+            <button class="card-action-btn">
+              👁️ ${post.views || 0}
+            </button>
+            ${isAuthenticated() ? `<button class="card-action-btn report-btn" data-post-id="${post.id}">⚠️ Signaler</button>` : ''}
+          </div>
+
+          <div class="comments-section hidden" id="comments-${post.id}">
+            <div class="comments-list"></div>
+            ${isAuthenticated() ? `
+              <form class="comment-form" data-post-id="${post.id}">
+                <div class="form-group">
+                  <textarea class="form-textarea" placeholder="Votre commentaire..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Commenter</button>
+              </form>
+            ` : '<p class="text-secondary">Connectez-vous pour commenter</p>'}
+          </div>
+        </div>
+      `;
+    }
+
+    // Rendre les médias
+    function renderMedia(type, url) {
+      if (type === 'image') {
+        return `<div class="media-preview"><img src="${url}" alt="Image"></div>`;
+      } else if (type === 'video') {
+        return `<div class="media-preview"><video src="${url}" controls></video></div>`;
+      } else if (type === 'audio') {
+        return `<div class="media-preview"><audio src="${url}" controls></audio></div>`;
+      }
+      return '';
+    }
+
+    // Attacher les événements sur les posts
+    function attachPostEvents() {
+      // Réactions
+      document.querySelectorAll('.react-btn').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          if (!isAuthenticated()) {
+            showAlert('Connectez-vous pour réagir', 'error');
+            return;
+          }
+
+          const postId = e.currentTarget.dataset.postId;
+          try {
+            const response = await apiRequest(`/api/posts/${postId}/react`, { method: 'POST' });
+            if (response.ok) {
+              loadPosts(); // Recharger
+            }
+          } catch (error) {
+            console.error('Erreur:', error);
+          }
+        });
+      });
+
+      // Commentaires
+      document.querySelectorAll('.comment-btn').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const postId = e.currentTarget.dataset.postId;
+          const commentsSection = document.getElementById(`comments-${postId}`);
+          commentsSection.classList.toggle('hidden');
+
+          if (!commentsSection.classList.contains('hidden')) {
+            await loadComments(postId);
+          }
+        });
+      });
+
+      // Signaler
+      document.querySelectorAll('.report-btn').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const postId = e.currentTarget.dataset.postId;
+          const reason = prompt('Raison du signalement :');
+          if (!reason) return;
+
+          try {
+            const response = await apiRequest(`/api/posts/${postId}/report`, {
+              method: 'POST',
+              body: JSON.stringify({ reason })
+            });
+
+            if (response.ok) {
+              showAlert('Signalement enregistré', 'success');
+            }
+          } catch (error) {
+            console.error('Erreur:', error);
+          }
+        });
+      });
+
+      // Formulaires de commentaire
+      document.querySelectorAll('.comment-form').forEach(form => {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const postId = e.target.dataset.postId;
+          const textarea = e.target.querySelector('textarea');
+          const content = textarea.value;
+
+          try {
+            const response = await apiRequest('/api/comments', {
+              method: 'POST',
+              body: JSON.stringify({ postId, content })
+            });
+
+            if (response.ok) {
+              textarea.value = '';
+              await loadComments(postId);
+            }
+          } catch (error) {
+            console.error('Erreur:', error);
+          }
+        });
+      });
+    }
+
+    // Charger les commentaires
+    async function loadComments(postId) {
+      try {
+        const response = await fetch(`/api/comments/post/${postId}`);
+        const comments = await response.json();
+
+        const commentsList = document.querySelector(`#comments-${postId} .comments-list`);
+        commentsList.innerHTML = comments.map(comment => `
+          <div class="comment">
+            <div class="comment-header">
+              <span class="comment-author">${comment.username}</span>
+              <span class="comment-date">${formatDate(comment.created_at)}</span>
+            </div>
+            <div class="comment-content">${comment.content}</div>
+          </div>
+        `).join('');
+      } catch (error) {
+        console.error('Erreur:', error);
+      }
+    }
+
+    // Filtres
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        currentCategory = e.target.dataset.category;
+        loadPosts();
+      });
+    });
+
+    // Recherche
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      currentSearch = e.target.value;
+      setTimeout(() => loadPosts(), 500);
+    });
+
+    // Tri
+    document.getElementById('sortSelect').addEventListener('change', (e) => {
+      currentSort = e.target.value;
+      loadPosts();
+    });
+
+    // Charger au démarrage
+    loadPosts();
+  </script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon profil - GENZ212 France</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="navbar-brand">GENZ212 France</a>
+      <ul class="navbar-menu" id="navbarMenu">
+        <li><a href="/feed.html">Publications</a></li>
+        <li><a href="/memoire.html">Mémoire collective</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/contact.html">Contact</a></li>
+        <li class="auth-links"></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h1 class="text-center mb-3" style="font-size: 2.5rem; margin-top: 2rem;">Mon profil</h1>
+
+    <div id="alertContainer"></div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h3 style="margin-bottom: 1.5rem;">Informations personnelles</h3>
+        <form id="profileForm">
+          <div class="form-group">
+            <label class="form-label" for="username">Nom d'utilisateur</label>
+            <input type="text" id="username" class="form-input" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="email">Email</label>
+            <input type="email" id="email" class="form-input" readonly style="background: var(--bg-tertiary);">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="bio">Biographie</label>
+            <textarea id="bio" class="form-textarea" placeholder="Parlez-nous de vous..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">Mettre à jour</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom: 1.5rem;">Statistiques</h3>
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-number" id="userPostsCount">0</div>
+            <div class="stat-label">Publications</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="userMemberSince">-</div>
+            <div class="stat-label">Membre depuis</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2 style="margin-top: 3rem; margin-bottom: 1.5rem;">Mes publications</h2>
+    <div id="userPostsContainer">
+      <div class="loading">
+        <div class="spinner"></div>
+        <p>Chargement...</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>GENZ212 France</h3>
+        <p>Mémoire vivante d'un mouvement social</p>
+      </div>
+      <div class="footer-section">
+        <h3>Navigation</h3>
+        <a href="/feed.html">Publications</a>
+        <a href="/memoire.html">Mémoire collective</a>
+        <a href="/faq.html">FAQ</a>
+        <a href="/contact.html">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        <p>&copy; 2024 GENZ212 France. Archive participative et collaborative.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script>
+    // Vérifier l'authentification
+    if (!isAuthenticated()) {
+      window.location.href = '/login.html';
+    }
+
+    const user = getUser();
+    let userProfile = null;
+
+    // Charger le profil
+    async function loadProfile() {
+      try {
+        const response = await apiRequest('/api/auth/me');
+        userProfile = await response.json();
+
+        document.getElementById('username').value = userProfile.username;
+        document.getElementById('email').value = userProfile.email;
+        document.getElementById('bio').value = userProfile.bio || '';
+
+        // Calculer "membre depuis"
+        const created = new Date(userProfile.created_at);
+        const now = new Date();
+        const days = Math.floor((now - created) / (1000 * 60 * 60 * 24));
+        document.getElementById('userMemberSince').textContent = days === 0 ? 'Aujourd\'hui' : `${days}j`;
+      } catch (error) {
+        console.error('Erreur:', error);
+      }
+    }
+
+    // Charger les publications de l'utilisateur
+    async function loadUserPosts() {
+      try {
+        const response = await fetch(`/api/users/${user.id}`);
+        const data = await response.json();
+
+        document.getElementById('userPostsCount').textContent = data.posts.length;
+
+        const container = document.getElementById('userPostsContainer');
+
+        if (data.posts.length === 0) {
+          container.innerHTML = '<p class="text-center text-secondary">Vous n\'avez pas encore publié.</p>';
+          return;
+        }
+
+        container.innerHTML = data.posts.map(post => `
+          <div class="card">
+            <div class="card-header">
+              <span class="text-secondary">${formatDate(post.created_at)}</span>
+            </div>
+            ${post.title ? `<h3 class="card-title">${post.title}</h3>` : ''}
+            <div class="card-content">${truncate(post.content, 300)}</div>
+            <div class="card-meta">
+              ${post.category ? `<span class="card-tag">${post.category}</span>` : ''}
+              ${post.type ? `<span class="card-tag">${post.type}</span>` : ''}
+            </div>
+            <div class="card-actions">
+              <button class="card-action-btn">
+                ❤️ ${post.reaction_count || 0}
+              </button>
+              <button class="card-action-btn">
+                💬 ${post.comment_count || 0}
+              </button>
+              <button class="card-action-btn">
+                👁️ ${post.views || 0}
+              </button>
+            </div>
+          </div>
+        `).join('');
+      } catch (error) {
+        console.error('Erreur:', error);
+      }
+    }
+
+    // Mettre à jour le profil
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const username = document.getElementById('username').value;
+      const bio = document.getElementById('bio').value;
+
+      try {
+        const response = await apiRequest('/api/users/profile', {
+          method: 'PUT',
+          body: JSON.stringify({ username, bio })
+        });
+
+        if (response.ok) {
+          showAlert('Profil mis à jour avec succès', 'success');
+
+          // Mettre à jour le localStorage
+          const updatedUser = { ...user, username };
+          localStorage.setItem('user', JSON.stringify(updatedUser));
+        } else {
+          showAlert('Erreur lors de la mise à jour', 'error');
+        }
+      } catch (error) {
+        console.error('Erreur:', error);
+        showAlert('Erreur lors de la mise à jour', 'error');
+      }
+    });
+
+    loadProfile();
+    loadUserPosts();
+  </script>
+</body>
+</html>

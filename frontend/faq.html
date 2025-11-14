@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQ - GENZ212 France</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .faq-item {
+      background: var(--bg-primary);
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .faq-item:hover {
+      box-shadow: var(--shadow-md);
+    }
+    .faq-question {
+      font-weight: 600;
+      font-size: 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .faq-answer {
+      margin-top: 1rem;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      display: none;
+    }
+    .faq-item.active .faq-answer {
+      display: block;
+    }
+    .faq-icon {
+      transition: var(--transition);
+    }
+    .faq-item.active .faq-icon {
+      transform: rotate(180deg);
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="navbar-brand">GENZ212 France</a>
+      <ul class="navbar-menu" id="navbarMenu">
+        <li><a href="/feed.html">Publications</a></li>
+        <li><a href="/memoire.html">Mémoire collective</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/contact.html">Contact</a></li>
+        <li class="auth-links"></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container container-sm">
+    <h1 class="text-center mb-3" style="font-size: 2.5rem; margin-top: 2rem;">Questions fréquentes</h1>
+
+    <div class="faq-item">
+      <div class="faq-question">
+        <span>Qu'est-ce que GENZ212 France ?</span>
+        <span class="faq-icon">▼</span>
+      </div>
+      <div class="faq-answer">
+        GENZ212 France est une plateforme d'archives participatives dédiée à la préservation de la mémoire collective d'un mouvement social. Notre objectif est de collecter, organiser et conserver les témoignages, récits, images et documents pour ne rien perdre de cette histoire en cours d'écriture.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question">
+        <span>Comment créer un compte ?</span>
+        <span class="faq-icon">▼</span>
+      </div>
+      <div class="faq-answer">
+        Cliquez sur le bouton "S'inscrire" en haut de la page. Vous aurez besoin d'une adresse email et d'un mot de passe. L'inscription est gratuite et ne prend que quelques secondes.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question">
+        <span>Qui peut contribuer ?</span>
+        <span class="faq-icon">▼</span>
+      </div>
+      <div class="faq-answer">
+        Toute personne concernée par le mouvement peut contribuer : participants, témoins, sympathisants, observateurs. Chaque voix est importante pour construire une archive complète et diverse.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question">
+        <span>Quels types de contenus puis-je partager ?</span>
+        <span class="faq-icon">▼</span>
+      </div>
+      <div class="faq-answer">
+        Vous pouvez partager :
+        <ul style="margin-top: 0.5rem;">
+          <li>Des témoignages personnels</li>
+          <li>Des articles et analyses</li>
+          <li>Des photos et vidéos</li>
+          <li>Des fichiers audio</li>
+          <li>Des documents (PDF, Word)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question">
+        <span>Mes données sont-elles sécurisées ?</span>
+        <span class="faq-icon">▼</span>
+      </div>
+      <div class="faq-answer">
+        Oui. Nous utilisons les technologies de sécurité les plus récentes pour protéger vos données. Les mots de passe sont cryptés, et vos informations personnelles ne sont jamais partagées avec des tiers.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question">
+        <span>Puis-je publier anonymement ?</span>
+        <span class="faq-icon">▼</span>
+      </div>
+      <div class="faq-answer">
+        Vous devez créer un compte pour publier, mais vous pouvez utiliser un pseudonyme et une adresse email anonyme si vous souhaitez protéger votre identité.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question">
+        <span>Comment sont modérés les contenus ?</span>
+        <span class="faq-icon">▼</span>
+      </div>
+      <div class="faq-answer">
+        Les utilisateurs peuvent signaler les contenus inappropriés. Les contenus haineux, violents ou contraires à l'éthique de la plateforme seront retirés. Notre objectif est de maintenir un espace respectueux et bienveillant.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question">
+        <span>Puis-je supprimer mes publications ?</span>
+        <span class="faq-icon">▼</span>
+      </div>
+      <div class="faq-answer">
+        Oui, vous pouvez supprimer vos propres publications à tout moment depuis votre profil.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question">
+        <span>Comment exporter les archives ?</span>
+        <span class="faq-icon">▼</span>
+      </div>
+      <div class="faq-answer">
+        Une fonctionnalité d'export sera bientôt disponible pour permettre de télécharger l'ensemble des archives dans différents formats (JSON, CSV, PDF).
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question">
+        <span>Le site est-il accessible sur mobile ?</span>
+        <span class="faq-icon">▼</span>
+      </div>
+      <div class="faq-answer">
+        Oui ! Le site est entièrement responsive et optimisé pour tous les appareils : smartphones, tablettes et ordinateurs.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question">
+        <span>Comment contribuer au développement du projet ?</span>
+        <span class="faq-icon">▼</span>
+      </div>
+      <div class="faq-answer">
+        Vous pouvez contribuer en partageant vos témoignages, en encourageant d'autres à participer, ou en contactant l'équipe pour proposer des améliorations.
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 3rem; text-align: center;">
+      <h3 style="margin-bottom: 1rem;">Vous avez d'autres questions ?</h3>
+      <p class="text-secondary mb-2">N'hésitez pas à nous contacter</p>
+      <a href="/contact.html" class="btn btn-primary">Nous contacter</a>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>GENZ212 France</h3>
+        <p>Mémoire vivante d'un mouvement social</p>
+      </div>
+      <div class="footer-section">
+        <h3>Navigation</h3>
+        <a href="/feed.html">Publications</a>
+        <a href="/memoire.html">Mémoire collective</a>
+        <a href="/faq.html">FAQ</a>
+        <a href="/contact.html">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        <p>&copy; 2024 GENZ212 France. Archive participative et collaborative.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script>
+    document.querySelectorAll('.faq-item').forEach(item => {
+      item.addEventListener('click', () => {
+        item.classList.toggle('active');
+      });
+    });
+  </script>
+</body>
+</html>
